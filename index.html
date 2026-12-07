@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service Red-Flag Highlighter</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 780px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background: #0f1115;
+      color: #f3f4f6;
+      line-height: 1.6;
+    }
+    header { margin-bottom: 24px; }
+    h1 { margin: 0 0 8px 0; font-size: 1.85rem; }
+    .subtitle { color: #9ca3af; margin: 0; }
+    textarea {
+      width: 100%;
+      height: 220px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #2d333f;
+      background: #181b22;
+      color: #f3f4f6;
+      font-size: 0.95rem;
+      resize: vertical;
+      margin-bottom: 14px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #2d333f;
+      background: #181b22;
+      color: #f3f4f6;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #dc2626;
+      border-color: #dc2626;
+      font-weight: 600;
+    }
+    button.primary:hover { background: #b91c1c; }
+    button.secondary:hover { background: #232732; }
+    .summary {
+      padding: 16px;
+      border-radius: 10px;
+      background: #181b22;
+      border: 1px solid #2d333f;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .flag-card {
+      background: #1f1618;
+      border: 1px solid #7f1d1d;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .flag-title {
+      color: #fca5a5;
+      font-weight: 700;
+      margin: 0 0 6px 0;
+    }
+    .plain-english {
+      margin: 0 0 10px 0;
+      color: #f3f4f6;
+    }
+    .quote {
+      font-size: 0.88rem;
+      color: #9ca3af;
+      background: #14161c;
+      padding: 10px;
+      border-radius: 6px;
+      border-left: 3px solid #dc2626;
+      margin: 0;
+    }
+    .safe-box {
+      background: #13221a;
+      border: 1px solid #166534;
+      color: #bbf7d0;
+      padding: 16px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Terms of Service Red-Flag Highlighter</h1>
+    <p class="subtitle">Paste any Terms of Service or Privacy Policy below to spot hidden traps in plain English.</p>
+  </header>
+
+  <textarea id="tos-input" placeholder="Paste Terms of Service text here..."></textarea>
+
+  <div class="actions">
+    <button id="scan-btn" class="primary">Scan for Red Flags</button>
+    <button id="sample-btn" class="secondary">Load Sample Terms</button>
+    <button id="clear-btn" class="secondary">Clear</button>
+  </div>
+
+  <div class="summary" id="summary-box"></div>
+  <div id="results"></div>
+
+  <script>
+    const redFlagRules = [
+      {
+        category: "Data Selling & Third-Party Sharing",
+        plainEnglish: "They may sell, rent, or share your personal info with advertisers and data brokers.",
+        keywords: ["sell your personal", "share with third parties", "advertising partners", "data brokers", "monetize your data", "affiliates and partners"]
+      },
+      {
+        category: "Forced Arbitration & No Class Actions",
+        plainEnglish: "You give up your right to sue them in court or join a group lawsuit if they mess up.",
+        keywords: ["binding arbitration", "waive your right to a jury", "class action waiver", "individual basis only", "waive any right to participate in a class"]
+      },
+      {
+        category: "Content & AI Training Rights Grab",
+        plainEnglish: "Anything you upload, write, or post can be used by them forever—including to train AI models—without paying you.",
+        keywords: ["irrevocable, perpetual", "royalty-free license", "train our models", "machine learning", "worldwide license to use, reproduce", "sublicense your content"]
+      },
+      {
+        category: "Surprise Price Hikes & Auto-Renewal",
+        plainEnglish: "Your subscription renews automatically and they can raise the price without getting your active approval first.",
+        keywords: ["automatically renew", "auto-renewal", "change our fees at any time", "non-refundable", "no refunds", "recurring basis"]
+      },
+      {
+        category: "Account Termination Without Warning",
+        plainEnglish: "They can delete your account and wipe your saved files or funds at any time without giving a reason.",
+        keywords: ["terminate your account at any time", "sole discretion", "without prior notice", "for any reason or no reason", "suspend or terminate"]
+      },
+      {
+        category: "Silent Policy Changes",
+        plainEnglish: "They can rewrite these rules whenever they want, and just using the app counts as agreeing to the new rules.",
+        keywords: ["modify these terms at any time", "continued use constitutes acceptance", "reserve the right to update", "without notice to you"]
+      }
+    ];
+
+    const sampleText = `Welcome to QuickCloud App. By using our service, you agree that we may modify these terms at any time and your continued use constitutes acceptance of the new rules. Your subscription will automatically renew on a recurring basis and all fees are non-refundable. You grant us a worldwide, irrevocable, perpetual, royalty-free license to use, reproduce, and train our models on any content you upload. We may share with third parties and advertising partners for marketing purposes. Any dispute will be resolved through binding arbitration and you agree to a class action waiver. We may suspend or terminate your account at any time in our sole discretion without prior notice.`;
+
+    const inputEl = document.getElementById("tos-input");
+    const scanBtn = document.getElementById("scan-btn");
+    const sampleBtn = document.getElementById("sample-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const summaryBox = document.getElementById("summary-box");
+    const resultsEl = document.getElementById("results");
+
+    function splitIntoSentences(text) {
+      return text
+        .replace(/\n+/g, " ")
+        .split(/(?<=[.!?])\s+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+    }
+
+    function scanTerms() {
+      const rawText = inputEl.value.trim();
+      resultsEl.innerHTML = "";
+
+      if (!rawText) {
+        summaryBox.style.display = "block";
+        summaryBox.textContent = "Paste some Terms of Service text first, or click 'Load Sample Terms' to test it.";
+        return;
+      }
+
+      const sentences = splitIntoSentences(rawText);
+      const findings = [];
+
+      redFlagRules.forEach((rule) => {
+        const matchedSentences = sentences.filter((sentence) => {
+          const lower = sentence.toLowerCase();
+          return rule.keywords.some((kw) => lower.includes(kw));
+        });
+
+        if (matchedSentences.length > 0) {
+          findings.push({
+            category: rule.category,
+            plainEnglish: rule.plainEnglish,
+            quotes: matchedSentences
+          });
+        }
+      });
+
+      summaryBox.style.display = "block";
+
+      if (findings.length === 0) {
+        summaryBox.innerHTML = `<strong>Scan Complete:</strong> Checked ${sentences.length} sentences.`;
+        resultsEl.innerHTML = `<div class="safe-box">No common red-flag phrases were detected in this text. (Always still check sections on billing and data privacy manually.)</div>`;
+        return;
+      }
+
+      summaryBox.innerHTML = `<strong>Scan Complete:</strong> Found <strong>${findings.length} red-flag categories</strong> across ${sentences.length} sentences.`;
+
+      findings.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "flag-card";
+
+        const title = document.createElement("p");
+        title.className = "flag-title";
+        title.textContent = `🚩 ${item.category}`;
+
+        const desc = document.createElement("p");
+        desc.className = "plain-english";
+        desc.textContent = item.plainEnglish;
+
+        const quote = document.createElement("p");
+        quote.className = "quote";
+        quote.textContent = `"${item.quotes[0]}"`;
+
+        card.appendChild(title);
+        card.appendChild(desc);
+        card.appendChild(quote);
+        resultsEl.appendChild(card);
+      });
+    }
+
+    scanBtn.addEventListener("click", scanTerms);
+
+    sampleBtn.addEventListener("click", () => {
+      inputEl.value = sampleText;
+      scanTerms();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      inputEl.value = "";
+      resultsEl.innerHTML = "";
+      summaryBox.style.display = "none";
+    });
+  </script>
+</body>
+</html>
