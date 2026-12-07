@@ -3,239 +3,487 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Terms of Service Red-Flag Highlighter</title>
+  <title>Anti-Tutorial Hell | Client Brief Generator</title>
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Makes the "hidden" attribute always win, so hidden things really disappear */
+    [hidden] {
+      display: none !important;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 780px;
-      margin: 40px auto;
+      max-width: 720px;
+      margin: 48px auto;
       padding: 0 20px;
-      background: #0f1115;
+      background-color: #0f1115;
       color: #f3f4f6;
       line-height: 1.6;
     }
-    header { margin-bottom: 24px; }
-    h1 { margin: 0 0 8px 0; font-size: 1.85rem; }
-    .subtitle { color: #9ca3af; margin: 0; }
-    textarea {
-      width: 100%;
-      height: 220px;
-      padding: 14px;
-      border-radius: 10px;
-      border: 1px solid #2d333f;
-      background: #181b22;
-      color: #f3f4f6;
-      font-size: 0.95rem;
-      resize: vertical;
-      margin-bottom: 14px;
+
+    header {
+      margin-bottom: 28px;
     }
-    .actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 24px;
+
+    h1 {
+      font-size: 1.9rem;
+      margin: 0 0 8px 0;
     }
-    button {
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: 1px solid #2d333f;
-      background: #181b22;
-      color: #f3f4f6;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    button.primary {
-      background: #dc2626;
-      border-color: #dc2626;
-      font-weight: 600;
-    }
-    button.primary:hover { background: #b91c1c; }
-    button.secondary:hover { background: #232732; }
-    .summary {
-      padding: 16px;
-      border-radius: 10px;
-      background: #181b22;
-      border: 1px solid #2d333f;
-      margin-bottom: 20px;
-      display: none;
-    }
-    .flag-card {
-      background: #1f1618;
-      border: 1px solid #7f1d1d;
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .flag-title {
-      color: #fca5a5;
-      font-weight: 700;
-      margin: 0 0 6px 0;
-    }
-    .plain-english {
-      margin: 0 0 10px 0;
-      color: #f3f4f6;
-    }
-    .quote {
-      font-size: 0.88rem;
+
+    .subtitle {
       color: #9ca3af;
-      background: #14161c;
-      padding: 10px;
-      border-radius: 6px;
-      border-left: 3px solid #dc2626;
       margin: 0;
     }
-    .safe-box {
-      background: #13221a;
-      border: 1px solid #166534;
-      color: #bbf7d0;
-      padding: 16px;
-      border-radius: 10px;
+
+    /* ---------- Controls ---------- */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    select, button {
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      border: 1px solid #2d333f;
+      background-color: #181b22;
+      color: #f3f4f6;
+      cursor: pointer;
+    }
+
+    select:focus-visible, button:focus-visible {
+      outline: 3px solid #60a5fa;
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      background-color: #2563eb;
+      border-color: #2563eb;
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      background-color: #1d4ed8;
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background-color: #232732;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin: 0 0 20px 0;
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
+
+    /* ---------- Brief card ---------- */
+    .card {
+      background-color: #181b22;
+      border: 1px solid #2d333f;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: #262b36;
+      color: #d1d5db;
+    }
+
+    .card h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.4rem;
+    }
+
+    .client-note {
+      color: #9ca3af;
+      font-style: italic;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #9ca3af;
+      margin: 18px 0 6px 0;
+    }
+
+    ul, ol {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* ---------- Scope creep ---------- */
+    .twist-box {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 8px;
+      background-color: #2a1d15;
+      border: 1px solid #7c2d12;
+      color: #fed7aa;
+    }
+
+    .twist-box .section-title {
+      margin-top: 0;
+      color: #fdba74;
+    }
+
+    .twist-hours {
+      font-weight: 600;
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>Terms of Service Red-Flag Highlighter</h1>
-    <p class="subtitle">Paste any Terms of Service or Privacy Policy below to spot hidden traps in plain English.</p>
+    <h1>Client Brief Generator</h1>
+    <p class="subtitle">No step-by-step tutorials. Pick a realistic brief and build it from scratch.</p>
   </header>
 
-  <textarea id="tos-input" placeholder="Paste Terms of Service text here..."></textarea>
+  <div class="controls">
+    <div class="field">
+      <label for="track-filter">Track</label>
+      <select id="track-filter"></select>
+    </div>
 
-  <div class="actions">
-    <button id="scan-btn" class="primary">Scan for Red Flags</button>
-    <button id="sample-btn" class="secondary">Load Sample Terms</button>
-    <button id="clear-btn" class="secondary">Clear</button>
+    <div class="field">
+      <label for="difficulty-filter">Difficulty</label>
+      <select id="difficulty-filter"></select>
+    </div>
+
+    <button id="generate-btn" class="primary" type="button">New Client Brief</button>
+    <button id="twist-btn" class="secondary" type="button">Simulate Scope Creep</button>
   </div>
 
-  <div class="summary" id="summary-box"></div>
-  <div id="results"></div>
+  <p class="status" id="match-count"></p>
+
+  <!-- The card starts empty. JavaScript fills it in, so the data lives in ONE place only. -->
+  <main class="card" id="brief-card" aria-live="polite">
+    <div class="badges">
+      <span class="badge" id="brief-track"></span>
+      <span class="badge" id="brief-difficulty"></span>
+      <span class="badge" id="brief-hours"></span>
+    </div>
+
+    <h2 id="brief-title"></h2>
+    <p class="client-note" id="brief-client"></p>
+
+    <p class="section-title">What You Need to Build</p>
+    <p id="brief-problem"></p>
+
+    <p class="section-title">Hard Constraints</p>
+    <ul id="brief-constraints"></ul>
+
+    <div class="twist-box" id="twist-box" hidden>
+      <p class="section-title">Client Curveballs</p>
+      <ol id="twist-list"></ol>
+    </div>
+  </main>
 
   <script>
-    const redFlagRules = [
+    // =====================================================
+    // 1. DATA
+    // To add a brief: copy one { ... } block, paste it at the end
+    // (with a comma between blocks), and change the text.
+    // The filters update by themselves.
+    // "hours" is a number. Each twist has its own extra hours.
+    // =====================================================
+    const briefs = [
       {
-        category: "Data Selling & Third-Party Sharing",
-        plainEnglish: "They may sell, rent, or share your personal info with advertisers and data brokers.",
-        keywords: ["sell your personal", "share with third parties", "advertising partners", "data brokers", "monetize your data", "affiliates and partners"]
+        track: "Frontend",
+        difficulty: "Beginner",
+        hours: 4,
+        title: "Emergency AC Repair Dispatch Board",
+        clientName: "Tariq (HVAC owner)",
+        clientQuote: "We lose track of calls in WhatsApp. Give me one clean screen.",
+        problem: "Build a dispatch board where incoming repair requests can be assigned to 5 technicians and marked complete.",
+        constraints: [
+          "Must work cleanly on a narrow 375px phone screen.",
+          "Plain HTML, CSS, and JavaScript only. No external libraries.",
+          "Include a toggle to show only available technicians."
+        ],
+        twists: [
+          { text: "Quick update: can you add an 'Urgent Only' filter at the top so I can see emergencies first?", hours: 2 },
+          { text: "My technicians want to tap the job address and have it open in Maps.", hours: 2 }
+        ]
       },
       {
-        category: "Forced Arbitration & No Class Actions",
-        plainEnglish: "You give up your right to sue them in court or join a group lawsuit if they mess up.",
-        keywords: ["binding arbitration", "waive your right to a jury", "class action waiver", "individual basis only", "waive any right to participate in a class"]
+        track: "Tools & Logic",
+        difficulty: "Beginner",
+        hours: 3,
+        title: "Freelance Scope Creep Calculator",
+        clientName: "Maya (Web Designer)",
+        clientQuote: "Clients ask for 'one small tweak' and I never know what to charge.",
+        problem: "Create a calculator where a freelancer inputs extra hours, hourly rate, and rush urgency to generate a polite pricing summary.",
+        constraints: [
+          "Calculate totals automatically as the user types, without a Submit button.",
+          "Include a 'Copy Message' button that copies the client reply to the clipboard.",
+          "Validate inputs so negative numbers are blocked."
+        ],
+        twists: [
+          { text: "Can you also let me switch between USD and AED currencies?", hours: 2 },
+          { text: "Could the polite message also come out in Arabic?", hours: 4 }
+        ]
       },
       {
-        category: "Content & AI Training Rights Grab",
-        plainEnglish: "Anything you upload, write, or post can be used by them forever—including to train AI models—without paying you.",
-        keywords: ["irrevocable, perpetual", "royalty-free license", "train our models", "machine learning", "worldwide license to use, reproduce", "sublicense your content"]
+        track: "Frontend",
+        difficulty: "Intermediate",
+        hours: 6,
+        title: "One-Off Group Dinner Bill Splitter",
+        clientName: "Omar",
+        clientQuote: "Nobody wants to download an app just to split one restaurant receipt.",
+        problem: "Build a page where users add shared and individual food items, assign people to each item, and calculate exact totals with tax and tip.",
+        constraints: [
+          "Allow splitting a single shared appetizer across 2 or more selected people.",
+          "Save the current bill in localStorage so refreshing the page does not erase it.",
+          "Show a clear per-person breakdown at the bottom."
+        ],
+        twists: [
+          { text: "One person left early and is not splitting the dessert. Make sure individual items can exclude specific people.", hours: 3 },
+          { text: "Can I send the final breakdown to the group chat with one button?", hours: 2 }
+        ]
       },
       {
-        category: "Surprise Price Hikes & Auto-Renewal",
-        plainEnglish: "Your subscription renews automatically and they can raise the price without getting your active approval first.",
-        keywords: ["automatically renew", "auto-renewal", "change our fees at any time", "non-refundable", "no refunds", "recurring basis"]
-      },
-      {
-        category: "Account Termination Without Warning",
-        plainEnglish: "They can delete your account and wipe your saved files or funds at any time without giving a reason.",
-        keywords: ["terminate your account at any time", "sole discretion", "without prior notice", "for any reason or no reason", "suspend or terminate"]
-      },
-      {
-        category: "Silent Policy Changes",
-        plainEnglish: "They can rewrite these rules whenever they want, and just using the app counts as agreeing to the new rules.",
-        keywords: ["modify these terms at any time", "continued use constitutes acceptance", "reserve the right to update", "without notice to you"]
+        track: "Tools & Logic",
+        difficulty: "Intermediate",
+        hours: 5,
+        title: "Quiet Café Finder Directory",
+        clientName: "Sara (Remote Worker)",
+        clientQuote: "Map apps show coffee ratings, not whether there are power outlets or quiet tables.",
+        problem: "Build a searchable, filterable directory of study and remote-work spots rated by noise level, outlet availability, and Wi-Fi speed.",
+        constraints: [
+          "Combine multiple filters at once (e.g., Quiet + Has Outlets).",
+          "Show a clear empty-state message when no cafés match the filters.",
+          "Let users bookmark favorite spots."
+        ],
+        twists: [
+          { text: "Add a 'Sort by Wi-Fi Speed' option so I can find the fastest connection for video calls.", hours: 1 },
+          { text: "Can you add a map view so I can see which spots are near me?", hours: 8 }
+        ]
       }
     ];
 
-    const sampleText = `Welcome to QuickCloud App. By using our service, you agree that we may modify these terms at any time and your continued use constitutes acceptance of the new rules. Your subscription will automatically renew on a recurring basis and all fees are non-refundable. You grant us a worldwide, irrevocable, perpetual, royalty-free license to use, reproduce, and train our models on any content you upload. We may share with third parties and advertising partners for marketing purposes. Any dispute will be resolved through binding arbitration and you agree to a class action waiver. We may suspend or terminate your account at any time in our sole discretion without prior notice.`;
+    // Difficulty order for the dropdown (only levels that exist in the data are shown)
+    const LEVEL_ORDER = ["Beginner", "Intermediate", "Advanced"];
 
-    const inputEl = document.getElementById("tos-input");
-    const scanBtn = document.getElementById("scan-btn");
-    const sampleBtn = document.getElementById("sample-btn");
-    const clearBtn = document.getElementById("clear-btn");
-    const summaryBox = document.getElementById("summary-box");
-    const resultsEl = document.getElementById("results");
+    // =====================================================
+    // 2. PAGE ELEMENTS
+    // =====================================================
+    const trackFilter = document.getElementById("track-filter");
+    const difficultyFilter = document.getElementById("difficulty-filter");
+    const generateBtn = document.getElementById("generate-btn");
+    const twistBtn = document.getElementById("twist-btn");
+    const matchCount = document.getElementById("match-count");
 
-    function splitIntoSentences(text) {
-      return text
-        .replace(/\n+/g, " ")
-        .split(/(?<=[.!?])\s+/)
-        .map((s) => s.trim())
-        .filter((s) => s.length > 0);
+    const briefTrack = document.getElementById("brief-track");
+    const briefDifficulty = document.getElementById("brief-difficulty");
+    const briefHours = document.getElementById("brief-hours");
+    const briefTitle = document.getElementById("brief-title");
+    const briefClient = document.getElementById("brief-client");
+    const briefProblem = document.getElementById("brief-problem");
+    const briefConstraints = document.getElementById("brief-constraints");
+    const twistBox = document.getElementById("twist-box");
+    const twistList = document.getElementById("twist-list");
+
+    // =====================================================
+    // 3. STATE (what the app remembers right now)
+    // =====================================================
+    let currentBrief = null;   // the brief on screen (or null)
+    let twistsShown = 0;       // how many curveballs have appeared
+
+    // =====================================================
+    // 4. SMALL HELPERS
+    // =====================================================
+    function formatHours(n) {
+      return n + (n === 1 ? " hr" : " hrs");
     }
 
-    function scanTerms() {
-      const rawText = inputEl.value.trim();
-      resultsEl.innerHTML = "";
-
-      if (!rawText) {
-        summaryBox.style.display = "block";
-        summaryBox.textContent = "Paste some Terms of Service text first, or click 'Load Sample Terms' to test it.";
-        return;
-      }
-
-      const sentences = splitIntoSentences(rawText);
-      const findings = [];
-
-      redFlagRules.forEach((rule) => {
-        const matchedSentences = sentences.filter((sentence) => {
-          const lower = sentence.toLowerCase();
-          return rule.keywords.some((kw) => lower.includes(kw));
-        });
-
-        if (matchedSentences.length > 0) {
-          findings.push({
-            category: rule.category,
-            plainEnglish: rule.plainEnglish,
-            quotes: matchedSentences
-          });
-        }
-      });
-
-      summaryBox.style.display = "block";
-
-      if (findings.length === 0) {
-        summaryBox.innerHTML = `<strong>Scan Complete:</strong> Checked ${sentences.length} sentences.`;
-        resultsEl.innerHTML = `<div class="safe-box">No common red-flag phrases were detected in this text. (Always still check sections on billing and data privacy manually.)</div>`;
-        return;
-      }
-
-      summaryBox.innerHTML = `<strong>Scan Complete:</strong> Found <strong>${findings.length} red-flag categories</strong> across ${sentences.length} sentences.`;
-
-      findings.forEach((item) => {
-        const card = document.createElement("div");
-        card.className = "flag-card";
-
-        const title = document.createElement("p");
-        title.className = "flag-title";
-        title.textContent = `🚩 ${item.category}`;
-
-        const desc = document.createElement("p");
-        desc.className = "plain-english";
-        desc.textContent = item.plainEnglish;
-
-        const quote = document.createElement("p");
-        quote.className = "quote";
-        quote.textContent = `"${item.quotes[0]}"`;
-
-        card.appendChild(title);
-        card.appendChild(desc);
-        card.appendChild(quote);
-        resultsEl.appendChild(card);
+    // Fills a dropdown with "All" plus the given values.
+    function fillFilter(select, values, allLabel) {
+      select.append(new Option(allLabel, "All"));
+      values.forEach(function (value) {
+        select.append(new Option(value, value));
       });
     }
 
-    scanBtn.addEventListener("click", scanTerms);
+    function getMatchingBriefs() {
+      return briefs.filter(function (brief) {
+        const matchesTrack = trackFilter.value === "All" || brief.track === trackFilter.value;
+        const matchesLevel = difficultyFilter.value === "All" || brief.difficulty === difficultyFilter.value;
+        return matchesTrack && matchesLevel;
+      });
+    }
 
-    sampleBtn.addEventListener("click", () => {
-      inputEl.value = sampleText;
-      scanTerms();
-    });
+    function updateMatchCount(count) {
+      matchCount.textContent = count === 1 ? "1 brief matches your filters." : count + " briefs match your filters.";
+    }
 
-    clearBtn.addEventListener("click", () => {
-      inputEl.value = "";
-      resultsEl.innerHTML = "";
-      summaryBox.style.display = "none";
-    });
+    // =====================================================
+    // 5. DRAWING THE PAGE
+    // =====================================================
+    function updateHoursBadge() {
+      let extra = 0;
+      for (let i = 0; i < twistsShown; i++) {
+        extra += currentBrief.twists[i].hours;
+      }
+
+      if (extra === 0) {
+        briefHours.textContent = "Est. " + formatHours(currentBrief.hours);
+      } else {
+        briefHours.textContent =
+          "Est. " + formatHours(currentBrief.hours + extra) + " (was " + currentBrief.hours + ")";
+      }
+    }
+
+    function updateTwistButton() {
+      const noBrief = currentBrief === null;
+      const allShown = !noBrief && twistsShown >= currentBrief.twists.length;
+
+      twistBtn.disabled = noBrief || allShown;
+      twistBtn.textContent = allShown ? "No more curveballs" : "Simulate Scope Creep";
+    }
+
+    function renderBrief() {
+      briefTrack.textContent = currentBrief.track;
+      briefDifficulty.textContent = currentBrief.difficulty;
+      briefTitle.textContent = currentBrief.title;
+      briefClient.textContent = "Client: " + currentBrief.clientName + " — \"" + currentBrief.clientQuote + "\"";
+      briefProblem.textContent = currentBrief.problem;
+
+      briefConstraints.innerHTML = "";
+      currentBrief.constraints.forEach(function (text) {
+        const li = document.createElement("li");
+        li.textContent = text;
+        briefConstraints.appendChild(li);
+      });
+
+      // New brief = no curveballs yet
+      twistsShown = 0;
+      twistList.innerHTML = "";
+      twistBox.hidden = true;
+
+      updateHoursBadge();
+      updateTwistButton();
+    }
+
+    function renderEmptyState() {
+      currentBrief = null;
+      twistsShown = 0;
+
+      briefTrack.textContent = "No Match";
+      briefDifficulty.textContent = "-";
+      briefHours.textContent = "-";
+      briefTitle.textContent = "No briefs match those filters";
+      briefClient.textContent = "Try switching Track or Difficulty back to All.";
+      briefProblem.textContent = "";
+      briefConstraints.innerHTML = "";
+      twistList.innerHTML = "";
+      twistBox.hidden = true;
+
+      updateTwistButton();
+    }
+
+    // =====================================================
+    // 6. WHAT THE BUTTONS DO
+    // =====================================================
+    function showNewBrief() {
+      const matching = getMatchingBriefs();
+      updateMatchCount(matching.length);
+
+      if (matching.length === 0) {
+        renderEmptyState();
+        return;
+      }
+
+      // Pick a random brief, but not the same one twice in a row (if there is a choice)
+      let choices = matching.filter(function (brief) { return brief !== currentBrief; });
+      if (choices.length === 0) choices = matching;
+
+      currentBrief = choices[Math.floor(Math.random() * choices.length)];
+      renderBrief();
+    }
+
+    function addTwist() {
+      if (currentBrief === null || twistsShown >= currentBrief.twists.length) return;
+
+      const twist = currentBrief.twists[twistsShown];
+      twistsShown++;
+
+      const li = document.createElement("li");
+      li.textContent = twist.text + " ";
+
+      const hours = document.createElement("span");
+      hours.className = "twist-hours";
+      hours.textContent = "(+" + formatHours(twist.hours) + ")";
+      li.appendChild(hours);
+
+      twistList.appendChild(li);
+      twistBox.hidden = false;
+
+      updateHoursBadge();
+      updateTwistButton();
+    }
+
+    // =====================================================
+    // 7. START THE APP
+    // =====================================================
+    function unique(list) {
+      return list.filter(function (item, index) { return list.indexOf(item) === index; });
+    }
+
+    fillFilter(trackFilter, unique(briefs.map(function (b) { return b.track; })), "All Tracks");
+    fillFilter(
+      difficultyFilter,
+      LEVEL_ORDER.filter(function (level) {
+        return briefs.some(function (b) { return b.difficulty === level; });
+      }),
+      "All Levels"
+    );
+
+    generateBtn.addEventListener("click", showNewBrief);
+    trackFilter.addEventListener("change", showNewBrief);
+    difficultyFilter.addEventListener("change", showNewBrief);
+    twistBtn.addEventListener("click", addTwist);
+
+    showNewBrief();
   </script>
 </body>
 </html>
