@@ -3,487 +3,629 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anti-Tutorial Hell | Client Brief Generator</title>
+  <title>Terms of Service Red-Flag Highlighter</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
-    /* Makes the "hidden" attribute always win, so hidden things really disappear */
-    [hidden] {
-      display: none !important;
+    /* Makes the "hidden" attribute always win */
+    [hidden] { display: none !important; }
+
+    /* Text only for screen readers (used for the textarea label) */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
     }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 720px;
-      margin: 48px auto;
+      max-width: 780px;
+      margin: 40px auto;
       padding: 0 20px;
-      background-color: #0f1115;
+      background: #0f1115;
       color: #f3f4f6;
       line-height: 1.6;
     }
 
-    header {
-      margin-bottom: 28px;
-    }
-
-    h1 {
-      font-size: 1.9rem;
-      margin: 0 0 8px 0;
-    }
-
-    .subtitle {
-      color: #9ca3af;
-      margin: 0;
-    }
-
-    /* ---------- Controls ---------- */
-    .controls {
+    header { margin-bottom: 24px; }
+    .header-row {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-end;
-      gap: 12px;
-      margin-bottom: 8px;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
     }
+    h1 { margin: 0 0 8px 0; font-size: 1.85rem; }
+    .subtitle { color: #9ca3af; margin: 0; max-width: 560px; }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .field label {
-      font-size: 0.8rem;
-      color: #9ca3af;
-    }
-
-    select, button {
-      padding: 10px 14px;
-      font-size: 0.95rem;
-      border-radius: 8px;
-      border: 1px solid #2d333f;
-      background-color: #181b22;
-      color: #f3f4f6;
-      cursor: pointer;
-    }
-
-    select:focus-visible, button:focus-visible {
-      outline: 3px solid #60a5fa;
-      outline-offset: 2px;
-    }
-
-    button.primary {
-      background-color: #2563eb;
+    /* ---------- Language switch ---------- */
+    .lang-switch { display: flex; gap: 6px; }
+    .lang-btn { padding: 6px 12px; font-size: 0.85rem; }
+    .lang-btn[aria-pressed="true"] {
+      background: #2563eb;
       border-color: #2563eb;
       font-weight: 600;
     }
 
-    button.primary:hover {
-      background-color: #1d4ed8;
-    }
-
-    button.secondary:hover:not(:disabled) {
-      background-color: #232732;
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .status {
-      margin: 0 0 20px 0;
-      font-size: 0.85rem;
-      color: #9ca3af;
-    }
-
-    /* ---------- Brief card ---------- */
-    .card {
-      background-color: #181b22;
+    /* ---------- Input and buttons ---------- */
+    textarea {
+      width: 100%;
+      height: 220px;
+      padding: 14px;
+      border-radius: 10px;
       border: 1px solid #2d333f;
-      border-radius: 12px;
-      padding: 24px;
+      background: #181b22;
+      color: #f3f4f6;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+      margin-bottom: 14px;
     }
 
-    .badges {
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #2d333f;
+      background: #181b22;
+      color: #f3f4f6;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    button:focus-visible, textarea:focus-visible {
+      outline: 3px solid #60a5fa;
+      outline-offset: 2px;
+    }
+
+    button.primary { background: #dc2626; border-color: #dc2626; font-weight: 600; }
+    button.primary:hover { background: #b91c1c; }
+    button.secondary:hover, .lang-btn:hover { background: #232732; }
+    .lang-btn[aria-pressed="true"]:hover { background: #1d4ed8; }
+
+    /* ---------- Results ---------- */
+    .summary {
+      padding: 16px;
+      border-radius: 10px;
+      background: #181b22;
+      border: 1px solid #2d333f;
+      margin-bottom: 20px;
+    }
+
+    .flag-card {
+      background: #1f1618;
+      border: 1px solid #7f1d1d;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .flag-head {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background-color: #262b36;
-      color: #d1d5db;
-    }
-
-    .card h2 {
-      margin: 0 0 8px 0;
-      font-size: 1.4rem;
-    }
-
-    .client-note {
-      color: #9ca3af;
-      font-style: italic;
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #9ca3af;
-      margin: 18px 0 6px 0;
-    }
-
-    ul, ol {
-      margin: 0;
-      padding-left: 20px;
-    }
-
-    li {
       margin-bottom: 6px;
     }
 
-    /* ---------- Scope creep ---------- */
-    .twist-box {
-      margin-top: 18px;
-      padding: 14px;
-      border-radius: 8px;
-      background-color: #2a1d15;
-      border: 1px solid #7c2d12;
-      color: #fed7aa;
-    }
+    .flag-title { color: #fca5a5; font-weight: 700; margin: 0; }
 
-    .twist-box .section-title {
-      margin-top: 0;
-      color: #fdba74;
-    }
-
-    .twist-hours {
+    .match-count {
+      font-size: 0.78rem;
       font-weight: 600;
-      white-space: nowrap;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #3b1a1a;
+      color: #fca5a5;
     }
+
+    .plain-english { margin: 0 0 10px 0; color: #f3f4f6; }
+
+    .quote {
+      font-size: 0.88rem;
+      color: #9ca3af;
+      background: #14161c;
+      padding: 10px;
+      border-radius: 6px;
+      border-left: 3px solid #dc2626;
+      margin: 0 0 8px 0;
+    }
+    .quote:last-child { margin-bottom: 0; }
+
+    /* The matched phrase inside a quote */
+    mark {
+      background: #dc2626;
+      color: #ffffff;
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    .safe-box {
+      background: #13221a;
+      border: 1px solid #166534;
+      color: #bbf7d0;
+      padding: 16px;
+      border-radius: 10px;
+    }
+
+    .disclaimer { margin-top: 28px; font-size: 0.82rem; color: #9ca3af; }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>Client Brief Generator</h1>
-    <p class="subtitle">No step-by-step tutorials. Pick a realistic brief and build it from scratch.</p>
+    <div class="header-row">
+      <div>
+        <h1 data-i18n="title"></h1>
+        <p class="subtitle" data-i18n="subtitle"></p>
+      </div>
+
+      <div class="lang-switch" role="group" aria-label="Language / Idioma">
+        <button type="button" class="lang-btn" data-lang="en" lang="en">English</button>
+        <button type="button" class="lang-btn" data-lang="es" lang="es">Español</button>
+      </div>
+    </div>
   </header>
 
-  <div class="controls">
-    <div class="field">
-      <label for="track-filter">Track</label>
-      <select id="track-filter"></select>
-    </div>
+  <label for="tos-input" class="sr-only" data-i18n="inputLabel"></label>
+  <textarea id="tos-input" data-i18n-placeholder="placeholder"></textarea>
 
-    <div class="field">
-      <label for="difficulty-filter">Difficulty</label>
-      <select id="difficulty-filter"></select>
-    </div>
-
-    <button id="generate-btn" class="primary" type="button">New Client Brief</button>
-    <button id="twist-btn" class="secondary" type="button">Simulate Scope Creep</button>
+  <div class="actions">
+    <button type="button" id="scan-btn" class="primary" data-i18n="scan"></button>
+    <button type="button" id="sample-btn" class="secondary" data-i18n="sample"></button>
+    <button type="button" id="clear-btn" class="secondary" data-i18n="clear"></button>
   </div>
 
-  <p class="status" id="match-count"></p>
+  <div class="summary" id="summary-box" role="status" hidden></div>
+  <div id="results"></div>
 
-  <!-- The card starts empty. JavaScript fills it in, so the data lives in ONE place only. -->
-  <main class="card" id="brief-card" aria-live="polite">
-    <div class="badges">
-      <span class="badge" id="brief-track"></span>
-      <span class="badge" id="brief-difficulty"></span>
-      <span class="badge" id="brief-hours"></span>
-    </div>
-
-    <h2 id="brief-title"></h2>
-    <p class="client-note" id="brief-client"></p>
-
-    <p class="section-title">What You Need to Build</p>
-    <p id="brief-problem"></p>
-
-    <p class="section-title">Hard Constraints</p>
-    <ul id="brief-constraints"></ul>
-
-    <div class="twist-box" id="twist-box" hidden>
-      <p class="section-title">Client Curveballs</p>
-      <ol id="twist-list"></ol>
-    </div>
-  </main>
+  <p class="disclaimer" data-i18n="disclaimer"></p>
 
   <script>
     // =====================================================
-    // 1. DATA
-    // To add a brief: copy one { ... } block, paste it at the end
-    // (with a comma between blocks), and change the text.
-    // The filters update by themselves.
-    // "hours" is a number. Each twist has its own extra hours.
+    // 1. THE RULES
+    // Each rule has an id and a list of phrases to look for.
+    // Phrases are written in English AND Spanish, and both are always
+    // checked, so you can paste a Spanish contract while the page is in English.
+    // Accents and capital letters do not matter when matching.
+    // To add a rule: add an object here, then add its texts in both
+    // languages in the STRINGS section below.
     // =====================================================
-    const briefs = [
+    const RULES = [
       {
-        track: "Frontend",
-        difficulty: "Beginner",
-        hours: 4,
-        title: "Emergency AC Repair Dispatch Board",
-        clientName: "Tariq (HVAC owner)",
-        clientQuote: "We lose track of calls in WhatsApp. Give me one clean screen.",
-        problem: "Build a dispatch board where incoming repair requests can be assigned to 5 technicians and marked complete.",
-        constraints: [
-          "Must work cleanly on a narrow 375px phone screen.",
-          "Plain HTML, CSS, and JavaScript only. No external libraries.",
-          "Include a toggle to show only available technicians."
-        ],
-        twists: [
-          { text: "Quick update: can you add an 'Urgent Only' filter at the top so I can see emergencies first?", hours: 2 },
-          { text: "My technicians want to tap the job address and have it open in Maps.", hours: 2 }
-        ]
+        id: "data",
+        keywords: {
+          en: ["sell your personal", "share with third parties", "advertising partners", "data brokers", "monetize your data", "affiliates and partners"],
+          es: ["vender su informacion personal", "vender tu informacion personal", "vender sus datos", "vender tus datos", "compartir con terceros", "socios publicitarios", "corredores de datos", "monetizar sus datos", "monetizar tus datos", "afiliados y socios"]
+        }
       },
       {
-        track: "Tools & Logic",
-        difficulty: "Beginner",
-        hours: 3,
-        title: "Freelance Scope Creep Calculator",
-        clientName: "Maya (Web Designer)",
-        clientQuote: "Clients ask for 'one small tweak' and I never know what to charge.",
-        problem: "Create a calculator where a freelancer inputs extra hours, hourly rate, and rush urgency to generate a polite pricing summary.",
-        constraints: [
-          "Calculate totals automatically as the user types, without a Submit button.",
-          "Include a 'Copy Message' button that copies the client reply to the clipboard.",
-          "Validate inputs so negative numbers are blocked."
-        ],
-        twists: [
-          { text: "Can you also let me switch between USD and AED currencies?", hours: 2 },
-          { text: "Could the polite message also come out in Arabic?", hours: 4 }
-        ]
+        id: "arbitration",
+        keywords: {
+          en: ["binding arbitration", "waive your right to a jury", "class action waiver", "individual basis only", "waive any right to participate in a class"],
+          es: ["arbitraje vinculante", "renuncia a su derecho a un jurado", "renuncia a tu derecho a un jurado", "renuncia a demandas colectivas", "renuncia a acciones colectivas", "unicamente de forma individual", "renuncia a participar en una accion colectiva"]
+        }
       },
       {
-        track: "Frontend",
-        difficulty: "Intermediate",
-        hours: 6,
-        title: "One-Off Group Dinner Bill Splitter",
-        clientName: "Omar",
-        clientQuote: "Nobody wants to download an app just to split one restaurant receipt.",
-        problem: "Build a page where users add shared and individual food items, assign people to each item, and calculate exact totals with tax and tip.",
-        constraints: [
-          "Allow splitting a single shared appetizer across 2 or more selected people.",
-          "Save the current bill in localStorage so refreshing the page does not erase it.",
-          "Show a clear per-person breakdown at the bottom."
-        ],
-        twists: [
-          { text: "One person left early and is not splitting the dessert. Make sure individual items can exclude specific people.", hours: 3 },
-          { text: "Can I send the final breakdown to the group chat with one button?", hours: 2 }
-        ]
+        id: "content",
+        keywords: {
+          en: ["irrevocable, perpetual", "royalty-free license", "train our models", "machine learning", "worldwide license to use, reproduce", "sublicense your content"],
+          es: ["irrevocable, perpetua", "perpetua e irrevocable", "irrevocable y perpetua", "libre de regalias", "entrenar nuestros modelos", "aprendizaje automatico", "licencia mundial para usar, reproducir", "sublicenciar su contenido", "sublicenciar tu contenido"]
+        }
       },
       {
-        track: "Tools & Logic",
-        difficulty: "Intermediate",
-        hours: 5,
-        title: "Quiet Café Finder Directory",
-        clientName: "Sara (Remote Worker)",
-        clientQuote: "Map apps show coffee ratings, not whether there are power outlets or quiet tables.",
-        problem: "Build a searchable, filterable directory of study and remote-work spots rated by noise level, outlet availability, and Wi-Fi speed.",
-        constraints: [
-          "Combine multiple filters at once (e.g., Quiet + Has Outlets).",
-          "Show a clear empty-state message when no cafés match the filters.",
-          "Let users bookmark favorite spots."
-        ],
-        twists: [
-          { text: "Add a 'Sort by Wi-Fi Speed' option so I can find the fastest connection for video calls.", hours: 1 },
-          { text: "Can you add a map view so I can see which spots are near me?", hours: 8 }
-        ]
+        id: "billing",
+        keywords: {
+          en: ["automatically renew", "auto-renewal", "change our fees at any time", "non-refundable", "no refunds", "recurring basis"],
+          es: ["renovara automaticamente", "renovar automaticamente", "renovacion automatica", "modificar nuestras tarifas en cualquier momento", "no reembolsable", "sin reembolsos", "de forma recurrente"]
+        }
+      },
+      {
+        id: "termination",
+        keywords: {
+          en: ["terminate your account at any time", "sole discretion", "without prior notice", "for any reason or no reason", "suspend or terminate"],
+          es: ["cancelar su cuenta en cualquier momento", "cancelar tu cuenta en cualquier momento", "terminar su cuenta en cualquier momento", "entera discrecion", "sin previo aviso", "por cualquier motivo o sin motivo", "suspender o cancelar", "suspender o terminar"]
+        }
+      },
+      {
+        id: "changes",
+        keywords: {
+          en: ["modify these terms at any time", "continued use constitutes acceptance", "reserve the right to update", "without notice to you"],
+          es: ["modificar estos terminos en cualquier momento", "uso continuado", "nos reservamos el derecho de actualizar", "sin notificarle", "sin notificarte"]
+        }
       }
     ];
 
-    // Difficulty order for the dropdown (only levels that exist in the data are shown)
-    const LEVEL_ORDER = ["Beginner", "Intermediate", "Advanced"];
-
     // =====================================================
-    // 2. PAGE ELEMENTS
+    // 2. ALL THE TEXT ON THE PAGE, IN BOTH LANGUAGES
+    // Keys with "data-i18n" in the HTML are filled from here.
+    // To add a third language, copy one block and translate it.
     // =====================================================
-    const trackFilter = document.getElementById("track-filter");
-    const difficultyFilter = document.getElementById("difficulty-filter");
-    const generateBtn = document.getElementById("generate-btn");
-    const twistBtn = document.getElementById("twist-btn");
-    const matchCount = document.getElementById("match-count");
-
-    const briefTrack = document.getElementById("brief-track");
-    const briefDifficulty = document.getElementById("brief-difficulty");
-    const briefHours = document.getElementById("brief-hours");
-    const briefTitle = document.getElementById("brief-title");
-    const briefClient = document.getElementById("brief-client");
-    const briefProblem = document.getElementById("brief-problem");
-    const briefConstraints = document.getElementById("brief-constraints");
-    const twistBox = document.getElementById("twist-box");
-    const twistList = document.getElementById("twist-list");
-
-    // =====================================================
-    // 3. STATE (what the app remembers right now)
-    // =====================================================
-    let currentBrief = null;   // the brief on screen (or null)
-    let twistsShown = 0;       // how many curveballs have appeared
-
-    // =====================================================
-    // 4. SMALL HELPERS
-    // =====================================================
-    function formatHours(n) {
-      return n + (n === 1 ? " hr" : " hrs");
+    function plural(n, one, many) {
+      return n === 1 ? one : many;
     }
 
-    // Fills a dropdown with "All" plus the given values.
-    function fillFilter(select, values, allLabel) {
-      select.append(new Option(allLabel, "All"));
-      values.forEach(function (value) {
-        select.append(new Option(value, value));
-      });
-    }
+    const STRINGS = {
+      en: {
+        pageTitle: "Terms of Service Red-Flag Highlighter",
+        title: "Terms of Service Red-Flag Highlighter",
+        subtitle: "Paste any Terms of Service or Privacy Policy below to spot hidden traps in plain English.",
+        inputLabel: "Terms of Service text",
+        placeholder: "Paste Terms of Service text here...",
+        scan: "Scan for Red Flags",
+        sample: "Load Sample Terms",
+        clear: "Clear",
+        disclaimer: "This is a simple phrase scanner, not legal advice. It finds common English and Spanish phrases, so it can miss problems or flag harmless sentences.",
+        emptyMessage: "Paste some Terms of Service text first, or click 'Load Sample Terms' to test it.",
+        scanComplete: "Scan Complete:",
+        foundSummary: function (cats, sentences) {
+          return "Found " + cats + " red-flag " + plural(cats, "category", "categories") +
+            " across " + sentences + " " + plural(sentences, "sentence", "sentences") + ".";
+        },
+        checkedSummary: function (sentences) {
+          return "Checked " + sentences + " " + plural(sentences, "sentence", "sentences") + ".";
+        },
+        safeMessage: "No common red-flag phrases were detected in this text. (Always still check sections on billing and data privacy manually.)",
+        matches: function (n) { return n + " " + plural(n, "match", "matches"); },
+        sampleText: "Welcome to QuickCloud App. By using our service, you agree that we may modify these terms at any time and your continued use constitutes acceptance of the new rules. Your subscription will automatically renew on a recurring basis and all fees are non-refundable. You grant us a worldwide, irrevocable, perpetual, royalty-free license to use, reproduce, and train our models on any content you upload. We may share with third parties and advertising partners for marketing purposes. Any dispute will be resolved through binding arbitration and you agree to a class action waiver. We may suspend or terminate your account at any time in our sole discretion without prior notice.",
+        rules: {
+          data: {
+            category: "Data Selling & Third-Party Sharing",
+            plain: "They may sell, rent, or share your personal info with advertisers and data brokers."
+          },
+          arbitration: {
+            category: "Forced Arbitration & No Class Actions",
+            plain: "You give up your right to sue them in court or join a group lawsuit if they mess up."
+          },
+          content: {
+            category: "Content & AI Training Rights Grab",
+            plain: "Anything you upload, write, or post can be used by them forever—including to train AI models—without paying you."
+          },
+          billing: {
+            category: "Surprise Price Hikes & Auto-Renewal",
+            plain: "Your subscription renews automatically and they can raise the price without getting your active approval first."
+          },
+          termination: {
+            category: "Account Termination Without Warning",
+            plain: "They can delete your account and wipe your saved files or funds at any time without giving a reason."
+          },
+          changes: {
+            category: "Silent Policy Changes",
+            plain: "They can rewrite these rules whenever they want, and just using the app counts as agreeing to the new rules."
+          }
+        }
+      },
 
-    function getMatchingBriefs() {
-      return briefs.filter(function (brief) {
-        const matchesTrack = trackFilter.value === "All" || brief.track === trackFilter.value;
-        const matchesLevel = difficultyFilter.value === "All" || brief.difficulty === difficultyFilter.value;
-        return matchesTrack && matchesLevel;
-      });
-    }
-
-    function updateMatchCount(count) {
-      matchCount.textContent = count === 1 ? "1 brief matches your filters." : count + " briefs match your filters.";
-    }
-
-    // =====================================================
-    // 5. DRAWING THE PAGE
-    // =====================================================
-    function updateHoursBadge() {
-      let extra = 0;
-      for (let i = 0; i < twistsShown; i++) {
-        extra += currentBrief.twists[i].hours;
+      es: {
+        pageTitle: "Detector de Alertas en Términos de Servicio",
+        title: "Detector de Alertas en Términos de Servicio",
+        subtitle: "Pega cualquier Términos de Servicio o Política de Privacidad y descubre las trampas ocultas en lenguaje sencillo.",
+        inputLabel: "Texto de los Términos de Servicio",
+        placeholder: "Pega aquí el texto de los Términos de Servicio...",
+        scan: "Buscar alertas",
+        sample: "Cargar términos de ejemplo",
+        clear: "Borrar",
+        disclaimer: "Este es un buscador de frases sencillo, no es asesoría legal. Encuentra frases comunes en inglés y español, así que puede pasar por alto problemas o marcar oraciones inofensivas.",
+        emptyMessage: "Primero pega el texto de unos Términos de Servicio, o haz clic en «Cargar términos de ejemplo» para probar.",
+        scanComplete: "Análisis completo:",
+        foundSummary: function (cats, sentences) {
+          return "Se " + plural(cats, "encontró", "encontraron") + " " + cats + " " +
+            plural(cats, "categoría de alerta", "categorías de alerta") +
+            " en " + sentences + " " + plural(sentences, "oración", "oraciones") + ".";
+        },
+        checkedSummary: function (sentences) {
+          return "Se " + plural(sentences, "revisó", "revisaron") + " " + sentences + " " +
+            plural(sentences, "oración", "oraciones") + ".";
+        },
+        safeMessage: "No se detectaron frases de alerta comunes en este texto. (Aun así, revisa a mano las secciones de pagos y de privacidad de datos.)",
+        matches: function (n) { return n + " " + plural(n, "coincidencia", "coincidencias"); },
+        sampleText: "Bienvenido a QuickCloud App. Al usar nuestro servicio, usted acepta que podemos modificar estos términos en cualquier momento y que su uso continuado constituye la aceptación de las nuevas reglas. Su suscripción se renovará automáticamente de forma recurrente y todas las tarifas son no reembolsables. Usted nos otorga una licencia mundial, irrevocable, perpetua y libre de regalías para usar, reproducir y entrenar nuestros modelos con cualquier contenido que suba. Podemos compartir con terceros y socios publicitarios con fines de marketing. Cualquier disputa se resolverá mediante arbitraje vinculante y usted acepta una renuncia a demandas colectivas. Podemos suspender o cancelar su cuenta en cualquier momento, a nuestra entera discreción y sin previo aviso.",
+        rules: {
+          data: {
+            category: "Venta de datos y compartir con terceros",
+            plain: "Pueden vender, alquilar o compartir tu información personal con anunciantes y corredores de datos."
+          },
+          arbitration: {
+            category: "Arbitraje obligatorio y sin demandas colectivas",
+            plain: "Renuncias a tu derecho a demandarlos en un tribunal o a unirte a una demanda colectiva si te perjudican."
+          },
+          content: {
+            category: "Apropiación de tu contenido y entrenamiento de IA",
+            plain: "Todo lo que subas, escribas o publiques puede ser usado por ellos para siempre, incluso para entrenar modelos de IA, sin pagarte."
+          },
+          billing: {
+            category: "Aumentos de precio sorpresa y renovación automática",
+            plain: "Tu suscripción se renueva sola y pueden subir el precio sin pedir tu aprobación."
+          },
+          termination: {
+            category: "Cierre de cuenta sin aviso",
+            plain: "Pueden eliminar tu cuenta y borrar tus archivos o fondos guardados en cualquier momento, sin dar una razón."
+          },
+          changes: {
+            category: "Cambios de política en silencio",
+            plain: "Pueden reescribir estas reglas cuando quieran, y solo con seguir usando la app aceptas las nuevas reglas."
+          }
+        }
       }
+    };
 
-      if (extra === 0) {
-        briefHours.textContent = "Est. " + formatHours(currentBrief.hours);
-      } else {
-        briefHours.textContent =
-          "Est. " + formatHours(currentBrief.hours + extra) + " (was " + currentBrief.hours + ")";
+    // =====================================================
+    // 3. PAGE ELEMENTS AND STATE
+    // =====================================================
+    const inputEl = document.getElementById("tos-input");
+    const scanBtn = document.getElementById("scan-btn");
+    const sampleBtn = document.getElementById("sample-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const summaryBox = document.getElementById("summary-box");
+    const resultsEl = document.getElementById("results");
+    const langButtons = document.querySelectorAll(".lang-btn");
+
+    let lang = "en";        // current language: "en" or "es"
+    let hasScanned = false; // true while scan results are on screen
+
+    // =====================================================
+    // 4. TEXT HELPERS
+    // =====================================================
+
+    // Lowercases and removes accents, so "Renovará" matches "renovara".
+    // It also remembers where each new letter came from in the ORIGINAL text,
+    // so we can highlight the right part later.
+    function makeSearchable(text) {
+      let norm = "";
+      const map = [];
+      for (let i = 0; i < text.length; i++) {
+        const piece = text[i].normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+        for (let j = 0; j < piece.length; j++) {
+          norm += piece[j];
+          map.push(i);
+        }
       }
+      return { norm: norm, map: map };
     }
 
-    function updateTwistButton() {
-      const noBrief = currentBrief === null;
-      const allShown = !noBrief && twistsShown >= currentBrief.twists.length;
+    // Prepare every rule once, so scanning is fast:
+    // one list of cleaned-up phrases (English + Spanish) per rule.
+    const preparedRules = RULES.map(function (rule) {
+      return {
+        id: rule.id,
+        terms: rule.keywords.en.concat(rule.keywords.es).map(function (phrase) {
+          return makeSearchable(phrase).norm;
+        })
+      };
+    });
 
-      twistBtn.disabled = noBrief || allShown;
-      twistBtn.textContent = allShown ? "No more curveballs" : "Simulate Scope Creep";
+    function splitIntoSentences(text) {
+      const cleaned = text.replace(/\s+/g, " ").trim();
+      const pieces = cleaned.match(/[^.!?]+[.!?]*/g) || [];
+      return pieces
+        .map(function (s) { return s.trim(); })
+        .filter(function (s) { return s.length > 0; });
     }
 
-    function renderBrief() {
-      briefTrack.textContent = currentBrief.track;
-      briefDifficulty.textContent = currentBrief.difficulty;
-      briefTitle.textContent = currentBrief.title;
-      briefClient.textContent = "Client: " + currentBrief.clientName + " — \"" + currentBrief.clientQuote + "\"";
-      briefProblem.textContent = currentBrief.problem;
+    // Finds every place in a sentence where one of the phrases appears.
+    // Returns a list of [start, end] positions in the original sentence.
+    function findRanges(sentence, terms) {
+      const searchable = makeSearchable(sentence);
+      const found = [];
 
-      briefConstraints.innerHTML = "";
-      currentBrief.constraints.forEach(function (text) {
-        const li = document.createElement("li");
-        li.textContent = text;
-        briefConstraints.appendChild(li);
+      terms.forEach(function (term) {
+        let from = 0;
+        while (true) {
+          const index = searchable.norm.indexOf(term, from);
+          if (index === -1) break;
+          found.push([searchable.map[index], searchable.map[index + term.length - 1] + 1]);
+          from = index + term.length;
+        }
       });
 
-      // New brief = no curveballs yet
-      twistsShown = 0;
-      twistList.innerHTML = "";
-      twistBox.hidden = true;
-
-      updateHoursBadge();
-      updateTwistButton();
+      // Merge ranges that overlap, so we never highlight the same letters twice
+      found.sort(function (a, b) { return a[0] - b[0]; });
+      const merged = [];
+      found.forEach(function (range) {
+        const last = merged[merged.length - 1];
+        if (last && range[0] <= last[1]) {
+          last[1] = Math.max(last[1], range[1]);
+        } else {
+          merged.push([range[0], range[1]]);
+        }
+      });
+      return merged;
     }
 
-    function renderEmptyState() {
-      currentBrief = null;
-      twistsShown = 0;
+    // Returns one finding per rule that matched at least one sentence.
+    function findRedFlags(sentences) {
+      const findings = [];
 
-      briefTrack.textContent = "No Match";
-      briefDifficulty.textContent = "-";
-      briefHours.textContent = "-";
-      briefTitle.textContent = "No briefs match those filters";
-      briefClient.textContent = "Try switching Track or Difficulty back to All.";
-      briefProblem.textContent = "";
-      briefConstraints.innerHTML = "";
-      twistList.innerHTML = "";
-      twistBox.hidden = true;
+      preparedRules.forEach(function (rule) {
+        const hits = [];
+        sentences.forEach(function (sentence) {
+          const ranges = findRanges(sentence, rule.terms);
+          if (ranges.length > 0) {
+            hits.push({ sentence: sentence, ranges: ranges });
+          }
+        });
 
-      updateTwistButton();
+        if (hits.length > 0) {
+          findings.push({ ruleId: rule.id, hits: hits });
+        }
+      });
+
+      return findings;
     }
 
     // =====================================================
-    // 6. WHAT THE BUTTONS DO
+    // 5. DRAWING THE RESULTS
+    // We use textContent / createTextNode (never innerHTML) with pasted
+    // text, so nothing a user pastes can run as code.
     // =====================================================
-    function showNewBrief() {
-      const matching = getMatchingBriefs();
-      updateMatchCount(matching.length);
+    function makeEl(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
 
-      if (matching.length === 0) {
-        renderEmptyState();
+    function showSummary(label, message) {
+      summaryBox.hidden = false;
+      summaryBox.textContent = "";
+      if (label) {
+        summaryBox.append(makeEl("strong", "", label), " ");
+      }
+      summaryBox.append(message);
+    }
+
+    // Builds a quote where the matched phrases are wrapped in <mark>.
+    function buildQuote(hit) {
+      const quote = makeEl("p", "quote");
+      let position = 0;
+
+      quote.append("\"");
+      hit.ranges.forEach(function (range) {
+        if (range[0] > position) {
+          quote.append(hit.sentence.slice(position, range[0]));
+        }
+        quote.append(makeEl("mark", "", hit.sentence.slice(range[0], range[1])));
+        position = range[1];
+      });
+      if (position < hit.sentence.length) {
+        quote.append(hit.sentence.slice(position));
+      }
+      quote.append("\"");
+
+      return quote;
+    }
+
+    function buildFindingCard(finding) {
+      const t = STRINGS[lang];
+      const info = t.rules[finding.ruleId];
+
+      const card = makeEl("div", "flag-card");
+
+      const head = makeEl("div", "flag-head");
+      head.append(
+        makeEl("p", "flag-title", "🚩 " + info.category),
+        makeEl("span", "match-count", t.matches(finding.hits.length))
+      );
+
+      card.append(head, makeEl("p", "plain-english", info.plain));
+      finding.hits.forEach(function (hit) {
+        card.append(buildQuote(hit));
+      });
+
+      return card;
+    }
+
+    // =====================================================
+    // 6. THE SCAN
+    // =====================================================
+    function scanTerms() {
+      const t = STRINGS[lang];
+      const rawText = inputEl.value.trim();
+
+      resultsEl.textContent = "";
+      hasScanned = true;
+
+      if (!rawText) {
+        showSummary("", t.emptyMessage);
         return;
       }
 
-      // Pick a random brief, but not the same one twice in a row (if there is a choice)
-      let choices = matching.filter(function (brief) { return brief !== currentBrief; });
-      if (choices.length === 0) choices = matching;
+      const sentences = splitIntoSentences(rawText);
+      const findings = findRedFlags(sentences);
 
-      currentBrief = choices[Math.floor(Math.random() * choices.length)];
-      renderBrief();
-    }
+      if (findings.length === 0) {
+        showSummary(t.scanComplete, t.checkedSummary(sentences.length));
+        resultsEl.append(makeEl("div", "safe-box", t.safeMessage));
+        return;
+      }
 
-    function addTwist() {
-      if (currentBrief === null || twistsShown >= currentBrief.twists.length) return;
-
-      const twist = currentBrief.twists[twistsShown];
-      twistsShown++;
-
-      const li = document.createElement("li");
-      li.textContent = twist.text + " ";
-
-      const hours = document.createElement("span");
-      hours.className = "twist-hours";
-      hours.textContent = "(+" + formatHours(twist.hours) + ")";
-      li.appendChild(hours);
-
-      twistList.appendChild(li);
-      twistBox.hidden = false;
-
-      updateHoursBadge();
-      updateTwistButton();
+      showSummary(t.scanComplete, t.foundSummary(findings.length, sentences.length));
+      findings.forEach(function (finding) {
+        resultsEl.append(buildFindingCard(finding));
+      });
     }
 
     // =====================================================
-    // 7. START THE APP
+    // 7. LANGUAGE
     // =====================================================
-    function unique(list) {
-      return list.filter(function (item, index) { return list.indexOf(item) === index; });
+    function applyLanguage() {
+      const t = STRINGS[lang];
+
+      document.documentElement.lang = lang;
+      document.title = t.pageTitle;
+
+      document.querySelectorAll("[data-i18n]").forEach(function (node) {
+        node.textContent = t[node.dataset.i18n];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(function (node) {
+        node.placeholder = t[node.dataset.i18nPlaceholder];
+      });
+      langButtons.forEach(function (button) {
+        button.setAttribute("aria-pressed", button.dataset.lang === lang ? "true" : "false");
+      });
     }
 
-    fillFilter(trackFilter, unique(briefs.map(function (b) { return b.track; })), "All Tracks");
-    fillFilter(
-      difficultyFilter,
-      LEVEL_ORDER.filter(function (level) {
-        return briefs.some(function (b) { return b.difficulty === level; });
-      }),
-      "All Levels"
-    );
+    function setLanguage(newLang) {
+      const oldLang = lang;
+      lang = newLang;
 
-    generateBtn.addEventListener("click", showNewBrief);
-    trackFilter.addEventListener("change", showNewBrief);
-    difficultyFilter.addEventListener("change", showNewBrief);
-    twistBtn.addEventListener("click", addTwist);
+      // If the box still holds the sample, swap it for the sample in the new language
+      if (inputEl.value === STRINGS[oldLang].sampleText) {
+        inputEl.value = STRINGS[newLang].sampleText;
+      }
 
-    showNewBrief();
+      applyLanguage();
+
+      // Draw the results again in the new language
+      if (hasScanned) scanTerms();
+
+      // Remember the choice (this can fail in private mode, so we try/catch)
+      try { localStorage.setItem("tos-lang", newLang); } catch (error) { /* ignore */ }
+    }
+
+    function pickStartingLanguage() {
+      try {
+        const saved = localStorage.getItem("tos-lang");
+        if (saved === "en" || saved === "es") return saved;
+      } catch (error) { /* ignore */ }
+      return (navigator.language || "en").toLowerCase().indexOf("es") === 0 ? "es" : "en";
+    }
+
+    // =====================================================
+    // 8. BUTTONS AND START
+    // =====================================================
+    scanBtn.addEventListener("click", scanTerms);
+
+    sampleBtn.addEventListener("click", function () {
+      inputEl.value = STRINGS[lang].sampleText;
+      scanTerms();
+    });
+
+    clearBtn.addEventListener("click", function () {
+      inputEl.value = "";
+      resultsEl.textContent = "";
+      summaryBox.hidden = true;
+      hasScanned = false;
+    });
+
+    langButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        setLanguage(button.dataset.lang);
+      });
+    });
+
+    lang = pickStartingLanguage();
+    applyLanguage();
   </script>
 </body>
 </html>
